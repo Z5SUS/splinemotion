@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Get-Command *)",
+      "PowerShell(npm *)",
+      "PowerShell(Get-ChildItem -Recurse -File -Path \"src\" -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName | ForEach-Object { $_.Replace\\(\\(Get-Location\\).Path + \"\\\\\", \"\"\\) })",
+      "PowerShell(New-Item *)",
+      "PowerShell(Get-ChildItem -File | Where-Object { $_.Name -match \"tsconfig|postcss|next.config|package.json|tailwind\" } | Select-Object Name)",
+      "PowerShell(Get-Content \"node_modules\\\\framer-motion\\\\package.json\" | ConvertFrom-Json | Select-Object version; Write-Output \"--- motion-dom \\(top\\) ---\"; if \\(Test-Path \"node_modules\\\\motion-dom\\\\package.json\"\\) { Get-Content \"node_modules\\\\motion-dom\\\\package.json\" | ConvertFrom-Json | Select-Object version }; Write-Output \"--- motion-dom required by framer-motion ---\"; \\(Get-Content \"node_modules\\\\framer-motion\\\\package.json\" | ConvertFrom-Json\\).dependencies)",
+      "PowerShell(npm ls *)",
+      "PowerShell(npm run *)",
+      "PowerShell(Start-Sleep -Seconds 6; try { $r = Invoke-WebRequest -Uri \"http://localhost:3100\" -UseBasicParsing -TimeoutSec 10; \"HTTP $\\($r.StatusCode\\); bytes=$\\($r.RawContentLength\\)\" } catch { \"ERR: $\\($_.Exception.Message\\)\" })"
+    ]
+  }
+}
