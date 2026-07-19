@@ -66,11 +66,11 @@ export function ProductsManager({ initial }: { initial: Product[] }) {
   }
 
   return (
-    <section className="mt-12">
-      <div className="mb-4 flex items-center justify-between">
+    <section>
+      <div className="mb-6 flex items-center justify-between gap-4">
         <div>
-          <h2 className="text-lg font-semibold tracking-tight">Products</h2>
-          <p className="text-sm text-muted-foreground">
+          <h1 className="text-2xl font-semibold tracking-tight">Products</h1>
+          <p className="text-muted-foreground">
             {products.length} total. Drafts are hidden from the storefront.
           </p>
         </div>
@@ -203,22 +203,32 @@ function Modal({
   onClose: () => void;
   children: React.ReactNode;
 }) {
+  // Lock background scroll while the modal is open.
+  React.useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, []);
+
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
       onClick={onClose}
     >
+      {/* Fixed height (capped at 85vh); header stays put, body scrolls inside. */}
       <div
-        className="my-8 w-full max-w-lg rounded-2xl border bg-card p-6 shadow-xl"
+        className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border bg-card shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mb-4 flex items-center justify-between">
+        <div className="flex shrink-0 items-center justify-between border-b p-5">
           <h3 className="text-lg font-semibold">{title}</h3>
           <Button variant="ghost" size="icon" onClick={onClose}>
             <X />
           </Button>
         </div>
-        {children}
+        <div className="admin-scroll flex-1 overflow-y-auto p-6">{children}</div>
       </div>
     </div>
   );

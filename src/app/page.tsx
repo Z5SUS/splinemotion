@@ -3,6 +3,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { ProductGrid } from "@/components/product-grid";
 import { ProfileHero } from "@/components/profile-hero";
 import { getPublishedProducts } from "@/lib/products";
+import { getSocialLinks } from "@/lib/site-settings";
 import type { Product } from "@/lib/types";
 
 export const revalidate = 60;
@@ -16,25 +17,18 @@ export default async function HomePage() {
     loadError = true;
   }
 
+  const socials = await getSocialLinks();
+
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
 
       <main className="flex-1">
         {/* Link-in-bio profile header */}
-        <ProfileHero />
+        <ProfileHero socials={socials} />
 
         {/* Products */}
         <section id="products" className="container scroll-mt-20 py-6">
-          <div className="mb-6 text-center">
-            <h2 className="text-lg font-semibold tracking-tight">
-              Shop the drops
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Everything is delivered as an instant download.
-            </p>
-          </div>
-
           {loadError ? (
             <div className="rounded-2xl border border-dashed p-10 text-center">
               <p className="font-medium">Couldn&apos;t load products.</p>

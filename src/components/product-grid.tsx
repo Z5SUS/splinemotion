@@ -22,12 +22,14 @@ export function ProductGrid({ products }: { products: Product[] }) {
 
   const filtered = products.filter((p) => {
     if (active && p.category !== active) return false;
-    // Search matches the video code, falling back to the title so a stray
-    // query still finds something useful.
+    // Search matches the video code, the product name, or any keyword in the
+    // description so shoppers can find things by what they're for.
     if (code) {
       const inCode = p.video_code?.toLowerCase().includes(code) ?? false;
       const inTitle = p.title.toLowerCase().includes(code);
-      if (!inCode && !inTitle) return false;
+      const inDescription =
+        p.description?.toLowerCase().includes(code) ?? false;
+      if (!inCode && !inTitle && !inDescription) return false;
     }
     return true;
   });
@@ -38,11 +40,11 @@ export function ProductGrid({ products }: { products: Product[] }) {
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            type="search"
+            type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by video code…"
-            aria-label="Search products by video code"
+            placeholder="Search by name, keyword, or code…"
+            aria-label="Search products by name, keyword, or video code"
             className="pl-9 pr-9"
           />
           {query && (

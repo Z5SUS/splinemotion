@@ -41,6 +41,22 @@ create index if not exists products_published_idx on public.products (is_publish
 create index if not exists products_video_code_idx on public.products (video_code);
 
 -- ---------------------------------------------------------------------------
+-- site_settings  (single-row store for editable profile/social config)
+--   Read on the storefront via the service client; written from the admin
+--   Profile editor. `socials` holds { platform: { href, enabled } }.
+-- ---------------------------------------------------------------------------
+create table if not exists public.site_settings (
+  id          text primary key default 'site',
+  socials     jsonb not null default '{}'::jsonb,
+  updated_at  timestamptz not null default now()
+);
+
+-- Seed the singleton row (id = 'site'); safe to re-run.
+insert into public.site_settings (id, socials)
+values ('site', '{}'::jsonb)
+on conflict (id) do nothing;
+
+-- ---------------------------------------------------------------------------
 -- orders
 -- ---------------------------------------------------------------------------
 create table if not exists public.orders (
@@ -92,6 +108,10 @@ alter table public.products        enable row level security;
 alter table public.orders          enable row level security;
 alter table public.order_items     enable row level security;
 alter table public.download_tokens enable row level security;
+alter table public.site_settings   enable row level security;
+
+-- site_settings is read + written server-side via the service-role key, which
+-- bypasses RLS. No anon policy → anon access denied by default.
 
 drop policy if exists "public reads published products" on public.products;
 create policy "public reads published products"

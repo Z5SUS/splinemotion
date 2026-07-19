@@ -1,10 +1,18 @@
 "use client";
 
 import * as React from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { categoryLabel } from "@/lib/products";
+import { cn } from "@/lib/utils";
 import type { Product } from "@/lib/types";
+
+/** Built-in categories shown in the dropdown. Values are stored as slugs. */
+const PRESET_CATEGORIES = [
+  { value: "ae_project", label: "AE Project File" },
+  { value: "sfx_pack", label: "SFX Pack" },
+];
 
 /**
  * Create/edit form for a product. Submits multipart/form-data so file inputs
@@ -74,8 +82,8 @@ export function ProductForm({
       </Field>
 
       <div className="grid grid-cols-2 gap-4">
-        <Field label="Category" hint="e.g. ae_project, sfx_pack">
-          <Input name="category" defaultValue={product?.category ?? ""} />
+        <Field label="Category">
+          <CategorySelect defaultValue={product?.category ?? ""} />
         </Field>
         <Field label="Format" hint="e.g. After Effects 2023+">
           <Input name="format" defaultValue={product?.format ?? ""} />
@@ -169,6 +177,81 @@ export function ProductForm({
         </Button>
       </div>
     </form>
+  );
+}
+
+/**
+ * Category picker: a dropdown of preset categories (plus any pre-existing custom
+ * value on edit), with an "Add new category" action that reveals a text input.
+ * Emits the chosen value through a hidden `category` field so the surrounding
+ * FormData submit is unchanged.
+ */
+function CategorySelect({ defaultValue }: { defaultValue: string }) {
+  const presetValues = PRESET_CATEGORIES.map((c) => c.value);
+  const hasCustomDefault = Boolean(defaultValue) && !presetValues.includes(defaultValue);
+
+  const [value, setValue] = React.useState(defaultValue);
+  const [adding, setAdding] = React.useState(false);
+  const [custom, setCustom] = React.useState("");
+
+  const options = React.useMemo(() => {
+    const opts = [...PRESET_CATEGORIES];
+    if (hasCustomDefault) {
+      opts.push({ value: defaultValue, label: categoryLabel(defaultValue) });
+    }
+    return opts;
+  }, [defaultValue, hasCustomDefault]);
+
+  const selectClass =
+    "flex h-11 w-full rounded-xl border border-input bg-transparent px-4 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+
+  if (adding) {
+    return (
+      <div className="space-y-2">
+        <input type="hidden" name="category" value={custom.trim()} />
+        <Input
+          autoFocus
+          value={custom}
+          onChange={(e) => setCustom(e.target.value)}
+          placeholder="New category name"
+        />
+        <button
+          type="button"
+          onClick={() => {
+            setAdding(false);
+            setCustom("");
+          }}
+          className="text-xs text-muted-foreground hover:text-foreground"
+        >
+          Cancel
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-2">
+      <input type="hidden" name="category" value={value} />
+      <select
+        className={cn(selectClass, !value && "text-muted-foreground")}
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+      >
+        <option value="">Select a category</option>
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+      <button
+        type="button"
+        onClick={() => setAdding(true)}
+        className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"
+      >
+        <Plus className="h-3 w-3" /> Add new category
+      </button>
+    </div>
   );
 }
 
